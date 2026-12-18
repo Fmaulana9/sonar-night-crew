@@ -1,0 +1,5 @@
+{"ts":"2026-12-17T10:42:26.999Z","runId":"shift-2026-12-17","type":"shift_start","intervalMs":2000,"durationMs":5000,"targetDir":"/home/hatch/workspace/night-shift/sample-service"}
+{"ts":"2026-12-17T10:42:27.162Z","runId":"shift-2026-12-17-pass-1","type":"pass_done","elapsedMs":163}
+{"ts":"2026-12-17T10:42:29.188Z","runId":"shift-2026-12-17-pass-2","type":"pass_done","elapsedMs":2189}
+{"ts":"2026-12-17T10:42:31.210Z","runId":"shift-2026-12-17-pass-3","type":"pass_done","elapsedMs":4211}
+{"ts":"2026-12-17T10:42:31.999Z","runId":"shift-2026-12-17","type":"shift_end","passes":[{"runId":"shift-2026-12-17-pass-1","status":"succeeded"},{"runId":"shift-2026-12-17-pass-2","status":"succeeded"},{"runId":"shift-2026-12-17-pass-3","status":"succeeded"}]}

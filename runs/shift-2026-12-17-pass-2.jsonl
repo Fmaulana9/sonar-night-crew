@@ -1,0 +1,26 @@
+{"ts":"2026-12-17T10:42:29.166Z","runId":"shift-2026-12-17-pass-2","type":"pass_start","model":"echo (keyless, deterministic)","targetDir":"/home/hatch/workspace/night-shift/sample-service"}
+{"ts":"2026-12-17T10:42:29.167Z","runId":"shift-2026-12-17-pass-2","type":"workflow.started","nodeId":null}
+{"ts":"2026-12-17T10:42:29.167Z","runId":"shift-2026-12-17-pass-2","type":"workflow.superstep.started","nodeId":null}
+{"ts":"2026-12-17T10:42:29.167Z","runId":"shift-2026-12-17-pass-2","type":"workflow.step.started","nodeId":"input"}
+{"ts":"2026-12-17T10:42:29.168Z","runId":"shift-2026-12-17-pass-2","type":"workflow.step.finished","nodeId":"input"}
+{"ts":"2026-12-17T10:42:29.169Z","runId":"shift-2026-12-17-pass-2","type":"workflow.checkpointed","nodeId":null}
+{"ts":"2026-12-17T10:42:29.169Z","runId":"shift-2026-12-17-pass-2","type":"checkpoint_saved","completed":["input"],"next":["inspect"]}
+{"ts":"2026-12-17T10:42:29.169Z","runId":"shift-2026-12-17-pass-2","type":"workflow.superstep.started","nodeId":null}
+{"ts":"2026-12-17T10:42:29.170Z","runId":"shift-2026-12-17-pass-2","type":"workflow.step.started","nodeId":"inspect"}
+{"ts":"2026-12-17T10:42:29.175Z","runId":"shift-2026-12-17-pass-2","type":"workflow.step.finished","nodeId":"inspect"}
+{"ts":"2026-12-17T10:42:29.176Z","runId":"shift-2026-12-17-pass-2","type":"workflow.checkpointed","nodeId":null}
+{"ts":"2026-12-17T10:42:29.176Z","runId":"shift-2026-12-17-pass-2","type":"checkpoint_saved","completed":["input","inspect"],"next":["review"]}
+{"ts":"2026-12-17T10:42:29.177Z","runId":"shift-2026-12-17-pass-2","type":"workflow.superstep.started","nodeId":null}
+{"ts":"2026-12-17T10:42:29.177Z","runId":"shift-2026-12-17-pass-2","type":"workflow.step.started","nodeId":"review"}
+{"ts":"2026-12-17T10:42:29.181Z","runId":"shift-2026-12-17-pass-2","type":"workflow.step.finished","nodeId":"review"}
+{"ts":"2026-12-17T10:42:29.182Z","runId":"shift-2026-12-17-pass-2","type":"workflow.checkpointed","nodeId":null}
+{"ts":"2026-12-17T10:42:29.183Z","runId":"shift-2026-12-17-pass-2","type":"checkpoint_saved","completed":["input","inspect","review"],"next":["output"]}
+{"ts":"2026-12-17T10:42:29.183Z","runId":"shift-2026-12-17-pass-2","type":"workflow.superstep.started","nodeId":null}
+{"ts":"2026-12-17T10:42:29.184Z","runId":"shift-2026-12-17-pass-2","type":"workflow.step.started","nodeId":"output"}
+{"ts":"2026-12-17T10:42:29.184Z","runId":"shift-2026-12-17-pass-2","type":"workflow.step.finished","nodeId":"output"}
+{"ts":"2026-12-17T10:42:29.184Z","runId":"shift-2026-12-17-pass-2","type":"workflow.checkpointed","nodeId":null}
+{"ts":"2026-12-17T10:42:29.185Z","runId":"shift-2026-12-17-pass-2","type":"checkpoint_saved","completed":["input","inspect","review","output"],"next":[]}
+{"ts":"2026-12-17T10:42:29.186Z","runId":"shift-2026-12-17-pass-2","type":"workflow.checkpointed","nodeId":null}
+{"ts":"2026-12-17T10:42:29.186Z","runId":"shift-2026-12-17-pass-2","type":"checkpoint_saved","completed":["input","inspect","review","output"],"next":[]}
+{"ts":"2026-12-17T10:42:29.187Z","runId":"shift-2026-12-17-pass-2","type":"workflow.finished","nodeId":null}
+{"ts":"2026-12-17T10:42:29.187Z","runId":"shift-2026-12-17-pass-2","type":"pass_finished","status":"succeeded"}

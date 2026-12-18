@@ -1,0 +1,20 @@
+{
+  "name": "sonar-night-crew",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Night Shift crew: Omega agents watch docs drift + dependency staleness overnight, checkpoint to disk, morning report.",
+  "scripts": {
+    "start": "node src/shift.mjs start",
+    "resume": "node src/shift.mjs resume",
+    "report": "node src/shift.mjs report",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=22.18" },
+  "dependencies": {
+    "@future-agi/omega-core": "1.4.2",
+    "@future-agi/omega-sdk": "1.4.2",
+    "@future-agi/omega-memory": "1.4.2"
+  }
+}

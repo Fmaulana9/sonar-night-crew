@@ -1,0 +1,5 @@
+# Example only — copy the shape into your Tirion user settings, never commit a key.
+# Tirion also supports local Ollama / LM Studio / llama.cpp / vLLM presets with no key.
+# [provider_profiles.openai_compatible]
+# base_url = "https://your-endpoint.example/v1"
+# authentication = { primary = { source = "environment", name = "NIGHT_API_KEY" } }
