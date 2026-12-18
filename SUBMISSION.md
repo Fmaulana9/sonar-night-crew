@@ -3,9 +3,13 @@
 Deadline: **24 Dec 2026 01:29 WIB** (23 Dec 23:59 IST). Prizes $1,500/$1,000/$1,000
 + AirPods morning-report bonus + Keychron social bonus.
 Official: https://www.wemakedevs.org/hackathons/nightshift
-Status saat file ini ditulis (18 Dec 2026): scaffold lokal selesai, test 5/5,
-**belum** push GitHub, **belum** registrasi, run 6 jam asli + sesi Tirion asli
-**belum** dilakukan. Jangan klaim sebaliknya di form/video.
+Status saat file ini ditulis (18 Dec 2026): scaffold lokal selesai, test 5/5
+(re-verified 18 Dec), repo publik https://github.com/Fmaulana9/sonar-night-crew
+(commit 075a85dc1f60), **belum** registrasi WeMakeDevs/SonarQube Cloud, run
+6 jam asli + sesi Tirion asli **belum** dilakukan. Model gratis yang dicoba
+18 Dec: Milionseek suspended, Xingchi chat-completions disabled (Responses
+only), OpenRouter free upstream 429, pull model Ollama ditolak policy.
+Jangan klaim sebaliknya di form/video.
 
 ---
 
