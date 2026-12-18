@@ -7,7 +7,7 @@ export function readmeScripts(readme) {
   const found = new Set();
   for (const m of readme.matchAll(/npm run ([A-Za-z0-9:_-]+)/g)) found.add(m[1]);
   for (const m of readme.matchAll(/npm (test|start)\b/g)) found.add(m[1]);
-  return [...found].sort();
+  return [...found].sort((a, b) => a.localeCompare(b));
 }
 
 export function missingScripts(readme, pkg) {
@@ -77,7 +77,7 @@ export function collectEvidence(targetDir) {
     targetDir,
     collectedAt: new Date().toISOString(),
     readmeScripts: readmeScripts(readme),
-    definedScripts: Object.keys(pkg.scripts ?? {}).sort(),
+    definedScripts: Object.keys(pkg.scripts ?? {}).sort((a, b) => a.localeCompare(b)),
     missingScripts: missingScripts(readme, pkg),
     dependencyDrift: dependencyDrift(pkg, targetDir),
     markers: countMarkers(targetDir),
