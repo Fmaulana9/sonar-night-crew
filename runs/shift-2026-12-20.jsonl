@@ -1,0 +1,2 @@
+{"ts":"2026-12-20T12:46:48.483Z","runId":"shift-2026-12-20","type":"shift_start","intervalMs":1200000,"durationMs":21600000,"targetDir":"/home/hatch/workspace/night-shift/sample-service"}
+{"ts":"2026-12-20T12:48:55.219Z","runId":"shift-2026-12-20-pass-1","type":"pass_done","elapsedMs":126737}
