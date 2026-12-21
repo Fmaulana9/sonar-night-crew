@@ -1,0 +1,4 @@
+# Tirion workspace settings for Sonar Night Crew (no keys in this file).
+# The OpenRouter key is supplied through the environment only.
+[provider_profiles.openrouter]
+authentication = { primary = { source = "environment", name = "OPENROUTER_API_KEY" } }

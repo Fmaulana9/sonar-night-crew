@@ -90,6 +90,20 @@ Honest reports beat pretty ones: a failed pass stays in the summary.
 Drop an exported `sonar-issues.json` (`{ "issues": [...] }`) into the target repo
 and the crew will digest open issues on its next pass.
 
+## AI tools used
+
+- **Tirion** (Sonar) — build-side coding agent for iteration on this repo
+  (see `tirion-settings.toml`; the key comes from the environment, never the repo).
+- **Omega** (Future AGI, `@future-agi/omega-*` 1.4.2) — the runtime the
+  inspector/reviewer crew runs on, with checkpoint/resume.
+- **OpenRouter free model** `nvidia/nemotron-3.5-lightning:free` — the free
+  model behind both the Tirion session and the overnight Omega passes
+  (50 requests/day free quota; a 20-minute interval keeps a 6-hour shift
+  at ~36 calls).
+- **Muse** (Meta's personal agent) — scaffolding, scheduling, and submission
+  preparation assistance.
+- **SonarQube Cloud** — quality gate on `main` for this public repo.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).

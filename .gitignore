@@ -7,3 +7,9 @@ node_modules/
 runs/*.checkpoint.json
 runs/*.checkpoint.json.tmp
 runs/test-*
+video/*.mp4
+video/*.mp3
+video/*.png
+video/*.ass
+video/*.txt
+runs/*.checkpoint.json
