@@ -19,6 +19,11 @@ import { collectEvidence, evidenceSummary } from "./evidence.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const RUNS = join(ROOT, "runs");
+// Tests (and only tests) may redirect run artifacts so a test shift can never
+// overwrite real overnight evidence in runs/.
+function runsDir(env = process.env) {
+  return env.NIGHT_RUNS_DIR ? resolve(env.NIGHT_RUNS_DIR) : RUNS;
+}
 
 export function modelProvider(env = process.env) {
   const spec = env.NIGHT_MODEL ?? "echo";
@@ -78,16 +83,18 @@ function buildCrew(provider) {
   return { workflow, agents: [inspector, reviewer] };
 }
 
-function logEvent(runId, event) {
-  mkdirSync(RUNS, { recursive: true });
-  appendFileSync(join(RUNS, `${runId}.jsonl`), JSON.stringify({ ts: new Date().toISOString(), runId, ...event }) + "\n");
+function logEvent(runId, event, env = process.env) {
+  const dir = runsDir(env);
+  mkdirSync(dir, { recursive: true });
+  appendFileSync(join(dir, `${runId}.jsonl`), JSON.stringify({ ts: new Date().toISOString(), runId, ...event }) + "\n");
 }
 
-function saveCheckpoint(runId, checkpoint) {
-  mkdirSync(RUNS, { recursive: true });
-  const tmp = join(RUNS, `${runId}.checkpoint.json.tmp`);
+function saveCheckpoint(runId, checkpoint, env = process.env) {
+  const dir = runsDir(env);
+  mkdirSync(dir, { recursive: true });
+  const tmp = join(dir, `${runId}.checkpoint.json.tmp`);
   writeFileSync(tmp, JSON.stringify(checkpoint));
-  renameSync(tmp, join(RUNS, `${runId}.checkpoint.json`));
+  renameSync(tmp, join(dir, `${runId}.checkpoint.json`));
 }
 
 export async function runPass({ runId, targetDir, resume = false, env = process.env }) {
@@ -109,15 +116,15 @@ async function execute({ runId, targetDir, resume, env, provider, label, workflo
     agents,
     onEvent: async (event) => {
       const type = event.type ?? event.kind ?? "event";
-      logEvent(runId, { type, nodeId: event.nodeId ?? event.stepId ?? null });
+      logEvent(runId, { type, nodeId: event.nodeId ?? event.stepId ?? null }, env);
       if (type === "workflow.checkpointed" && event.checkpoint) {
-        saveCheckpoint(runId, event.checkpoint);
+        saveCheckpoint(runId, event.checkpoint, env);
         const done = event.checkpoint.completedNodeIds ?? event.checkpoint.completed ?? [];
         const next = event.checkpoint.nextNodeIds ?? [];
-        logEvent(runId, { type: "checkpoint_saved", completed: done, next });
+        logEvent(runId, { type: "checkpoint_saved", completed: done, next }, env);
         if (pauseForDrill && !paused && JSON.stringify(done).includes("inspect")) {
           paused = true;
-          logEvent(runId, { type: "drill_pause", note: "kill me now; resume must not re-run inspect" });
+          logEvent(runId, { type: "drill_pause", note: "kill me now; resume must not re-run inspect" }, env);
           console.log(`[drill] inspect checkpointed, review is next. Kill this process within 30s, then: node src/shift.mjs resume ${runId}`);
           await new Promise((r) => setTimeout(r, 30_000));
         }
@@ -128,29 +135,48 @@ async function execute({ runId, targetDir, resume, env, provider, label, workflo
   const input = {
     input: `Evidence collected at ${evidence.collectedAt} for ${targetDir}:\n${summary}\n\nInspector: explain. Reviewer: verify against this evidence.`,
   };
-  logEvent(runId, { type: resume ? "resume_start" : "pass_start", model: label, targetDir });
+  logEvent(runId, { type: resume ? "resume_start" : "pass_start", model: label, targetDir }, env);
   let result;
   if (resume) {
-    const cpPath = join(RUNS, `${runId}.checkpoint.json`);
+    const cpPath = join(runsDir(env), `${runId}.checkpoint.json`);
     if (!existsSync(cpPath)) throw new Error(`No checkpoint for ${runId} at ${cpPath}`);
     const checkpoint = JSON.parse(readFileSync(cpPath, "utf8"));
     result = await runner.resume(workflow, input, { checkpoint });
   } else {
     result = await runner.run(workflow, input);
   }
-  logEvent(runId, { type: "pass_finished", status: result.status });
+  logEvent(runId, { type: "pass_finished", status: result.status }, env);
 
   const report = renderReport({ runId, label, evidence, summary, result });
-  mkdirSync(RUNS, { recursive: true });
-  writeFileSync(join(RUNS, `${runId}.md`), report);
+  mkdirSync(runsDir(env), { recursive: true });
+  writeFileSync(join(runsDir(env), `${runId}.md`), report);
   return { result, report, evidence };
+}
+
+export function verdictLine(evidence) {
+  const parts = [];
+  parts.push(evidence.missingScripts.length
+    ? `${evidence.missingScripts.length} missing script${evidence.missingScripts.length === 1 ? "" : "s"} (${evidence.missingScripts.join(", ")})`
+    : "no missing scripts");
+  parts.push(evidence.dependencyDrift.length
+    ? `${evidence.dependencyDrift.length} dependency drift`
+    : "no dependency drift");
+  const markers = evidence.markers.todo + evidence.markers.fixme;
+  parts.push(markers ? `${markers} TODO/FIXME markers` : "no TODO/FIXME markers");
+  if (evidence.sonarIssues !== null) {
+    parts.push(evidence.sonarIssues.length ? `${evidence.sonarIssues.length} SonarQube issues` : "no SonarQube issues");
+  }
+  return parts.join(" · ");
 }
 
 export function renderReport({ runId, label, evidence, summary, result }) {
   const steps = (result.steps ?? []).map((s) => `- ${s.nodeId ?? s.id ?? "step"}: ${s.status ?? ""}`).join("\n");
   const output = typeof result.output === "string" ? result.output : JSON.stringify(result.output ?? "", null, 2);
+  const date = String(evidence.collectedAt ?? "").slice(0, 10);
   return [
-    `# Morning report — ${runId}`,
+    `# Morning report — ${runId}${date ? ` (${date})` : ""}`,
+    ``,
+    `**Verdict: ${verdictLine(evidence)}.**`,
     ``,
     `- Model: ${label}`,
     `- Target: ${evidence.targetDir}`,
@@ -179,7 +205,7 @@ export async function overnight({ targetDir, env = process.env }) {
   const shiftId = `shift-${new Date().toISOString().slice(0, 10)}`;
   const started = Date.now();
   const passes = [];
-  logEvent(shiftId, { type: "shift_start", intervalMs, durationMs, targetDir });
+  logEvent(shiftId, { type: "shift_start", intervalMs, durationMs, targetDir }, env);
   let n = 0;
   while (Date.now() - started < durationMs) {
     n++;
@@ -187,25 +213,29 @@ export async function overnight({ targetDir, env = process.env }) {
     try {
       const { result } = await runPass({ runId, targetDir, env });
       passes.push({ runId, status: result.status });
+      // Persist pass result to disk so it survives crashes and restarts
+      writeFileSync(join(runsDir(env), `${runId}.json`), JSON.stringify({ runId, status: result.status }));
     } catch (err) {
       passes.push({ runId, status: `error: ${err.message}` });
-      logEvent(shiftId, { type: "pass_error", runId, error: String(err.message) });
+      // Persist pass result to disk so it survives crashes and restarts
+      writeFileSync(join(runsDir(env), `${runId}.json`), JSON.stringify({ runId, status: `error: ${err.message}` }));
+      logEvent(shiftId, { type: "pass_error", runId, error: String(err.message) }, env);
     }
-    logEvent(shiftId, { type: "pass_done", runId, elapsedMs: Date.now() - started });
+    logEvent(shiftId, { type: "pass_done", runId, elapsedMs: Date.now() - started }, env);
     const remaining = durationMs - (Date.now() - started);
     if (remaining <= 0) break;
     await new Promise((r) => setTimeout(r, Math.min(intervalMs, remaining)));
   }
   const ended = new Date().toISOString();
-  logEvent(shiftId, { type: "shift_end", passes });
+  logEvent(shiftId, { type: "shift_end", passes }, env);
   const summary = [
     `# Night shift summary — ${shiftId}`, ``,
     `- Started: ${new Date(started).toISOString()}`, `- Ended: ${ended}`,
     `- Duration: ${((Date.now() - started) / 3600_000).toFixed(2)} hours`,
-    `- Passes: ${passes.length}`, ``,
+    `- Passes: ${passes.length} (${passes.filter((p) => p.status === "succeeded").length} succeeded, ${passes.filter((p) => p.status !== "succeeded").length} failed)`, ``,
     ...passes.map((p) => `- ${p.runId}: ${p.status}`), ``,
   ].join("\n");
-  writeFileSync(join(RUNS, `${shiftId}-summary.md`), summary);
+  writeFileSync(join(runsDir(env), `${shiftId}-summary.md`), summary);
   return { shiftId, passes, summary };
 }
 
