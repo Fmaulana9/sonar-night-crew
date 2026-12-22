@@ -104,6 +104,19 @@ and the crew will digest open issues on its next pass.
   preparation assistance.
 - **SonarQube Cloud** — quality gate on `main` for this public repo.
 
+## Evidence
+
+| Claim | Evidence |
+|---|---|
+| Overnight shift completed | 19 passes over 6h03 — see [MORNING-REPORT.md](MORNING-REPORT.md) |
+| Facts are deterministic, not model-invented | `src/evidence.mjs` computes the facts; model text is kept in a separate, labelled section |
+| Crash safety (pull-the-plug) | Omega checkpoints persisted atomically to `runs/<runId>.checkpoint.json` with a JSONL log; resume does not re-run finished steps |
+| Reviewer checks the inspector | Every inspector claim is checked against the original evidence before the morning report |
+
+## How the tools work together
+
+**Tirion** (Sonar) is the build-side coding agent used to iterate on this repo. **Omega** (Future AGI) runs the inspector/reviewer crew overnight, with checkpoint/resume. **SonarQube Cloud** keeps the quality gate green on `main`, and its exported issues feed the crew's digest. Deterministic code produces the facts; the model only explains them, and the reviewer verifies the explanation against the evidence.
+
 ## License
 
 MIT — see [LICENSE](LICENSE).
